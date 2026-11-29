@@ -30,9 +30,12 @@
 </div>
     <div id="main-app" style="display: none;">
      <header class="mobile-header">
-    <span>Barber<span>Pro</span></span>
+    <button type="button" onclick="app.renderView('dash')" title="Ir para o início"
+            style="background: none; border: none; color: inherit; font: inherit; font-weight: inherit; cursor: pointer; padding: 0; width: auto;">
+        <span>Barber<span>Pro</span></span>
+    </button>
     <div style="position: absolute; right: 10px; display: flex; align-items: center; gap: 12px;">
-        <button onclick="app.renderView('config')" style="background: none; border: none; color: #94a3b8; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center;">
+        <button type="button" onclick="app.toggleMenuEngrenagem(event)" title="Configurações" style="background: none; border: none; color: #94a3b8; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center;">
             ⚙️
         </button>
         <button onclick="logout()" style="background: none; border: none; color: #ef4444; font-size: 0.7rem; font-weight: 600; cursor: pointer;">
@@ -43,66 +46,72 @@
 
 <section id="view-config" class="view-section" style="display:none; flex-direction: column; height: 90vh;">
     
-    <div style="display:flex; align-items:center; gap: 15px; padding: 15px; border-bottom: 1px solid #333;">
-        <button class="btn-small" onclick="app.renderView('dash')" style="background: #333; width: auto;">← Voltar</button>
-        <h3 style="margin:0">Configurações do Sistema</h3>
+    <div style="display:flex; align-items:center; padding: 15px; border-bottom: 1px solid #333;">
+        <h3 id="config-subview-titulo" style="margin:0">Configurações do Sistema</h3>
     </div>
 
-    <!-- Bloco do Telefone -->
-    <div style="padding: 15px 15px 0 15px;">
-        <div class="card" style="padding: 15px; border-left: 4px solid var(--accent); background: #1e1e1e; border-radius: 8px;">
-            <label style="font-weight:bold; color: #fff; display:block; margin-bottom:8px; font-size: 13px;">Telefone de Contato / WhatsApp</label>
-            <input type="text" id="config-telefone" placeholder="(00) 00000-0000" style="width:100%; padding:10px; border-radius:5px; border:1px solid #444; background:#000; color:#fff; font-size: 14px;">
-        </div>
-    </div>
-  <!-- Bloco Único: Bloquear Agenda por Período + Histórico -->
-<div style="padding: 15px 15px 0 15px;">
-    <div class="card" style="padding: 15px; border-left: 4px solid var(--danger); background: #1e1e1e; border-radius: 8px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
-            <label style="font-weight:bold; color:#fff; font-size:13px;">🚫 Bloquear Agenda por Período</label>
-            <div style="display:flex; gap:6px;">
-                <button type="button" onclick="app.limparBloqueioAgenda()" style="background:#333; color:#ccc; border:none; padding:5px 9px; border-radius:5px; font-size:11px; font-weight:bold; cursor:pointer; width:auto;">
-                    Limpar
-                </button>
-                <button type="button" onclick="app.adicionarBloqueioPeriodo()" style="background:var(--accent); color:#000; border:none; padding:5px 10px; border-radius:5px; font-size:11px; font-weight:bold; cursor:pointer; width:auto;">
-                    + Adicionar Período
-                </button>
+    <div style="flex: 1; overflow-y: auto; padding: 15px;">
+
+        <!-- TELA 1: TELEFONE CADASTRADO -->
+        <div data-config-subview="telefone" style="display:none;">
+            <div class="card" style="padding: 15px; border-left: 4px solid var(--accent); background: #1e1e1e; border-radius: 8px;">
+                <label style="font-weight:bold; color: #fff; display:block; margin-bottom:8px; font-size: 13px;">Telefone de Contato / WhatsApp</label>
+                <input type="text" id="config-telefone" placeholder="(00) 00000-0000" style="width:100%; padding:10px; border-radius:5px; border:1px solid #444; background:#000; color:#fff; font-size: 14px;">
             </div>
         </div>
 
-        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 0.8rem; color: #ccc;">
-            <div>
-                Data de Início:
-                <input type="date" id="config-bloqueio-inicio" style="width:100%; padding:8px; border-radius:5px; border:1px solid #444; background:#000; color:#fff; margin-top:4px; margin-bottom:0;">
-            </div>
-            <div>
-                Data de Término:
-                <input type="date" id="config-bloqueio-fim" style="width:100%; padding:8px; border-radius:5px; border:1px solid #444; background:#000; color:#fff; margin-top:4px; margin-bottom:0;">
+        <!-- TELA 2: BLOQUEAR AGENDA -->
+        <div data-config-subview="bloqueio" style="display:none;">
+            <div class="card" style="padding: 15px; border-left: 4px solid var(--danger); background: #1e1e1e; border-radius: 8px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
+                    <label style="font-weight:bold; color:#fff; font-size:13px;">🚫 Bloquear Agenda por Período</label>
+                    <div style="display:flex; gap:6px;">
+                        <button type="button" onclick="app.limparBloqueioAgenda()" style="background:#333; color:#ccc; border:none; padding:5px 9px; border-radius:5px; font-size:11px; font-weight:bold; cursor:pointer; width:auto;">
+                            Limpar
+                        </button>
+                        <button type="button" onclick="app.adicionarBloqueioPeriodo()" style="background:var(--accent); color:#000; border:none; padding:5px 10px; border-radius:5px; font-size:11px; font-weight:bold; cursor:pointer; width:auto;">
+                            + Adicionar Período
+                        </button>
+                    </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 0.8rem; color: #ccc;">
+                    <div>
+                        Data de Início:
+                        <input type="date" id="config-bloqueio-inicio" style="width:100%; padding:8px; border-radius:5px; border:1px solid #444; background:#000; color:#fff; margin-top:4px; margin-bottom:0;">
+                    </div>
+                    <div>
+                        Data de Término:
+                        <input type="date" id="config-bloqueio-fim" style="width:100%; padding:8px; border-radius:5px; border:1px solid #444; background:#000; color:#fff; margin-top:4px; margin-bottom:0;">
+                    </div>
+                </div>
+
+                <small style="color:#888; font-size:11px; display:block; margin-top:8px;">
+                    Nenhum horário ficará disponível dentro deste intervalo (incluso) no link externo.
+                </small>
+
+                <div style="height:1px; background:#333; margin:14px 0 10px 0;"></div>
+
+                <label style="font-weight:bold; color:#fff; font-size:12px; display:block; margin-bottom:8px;">
+                    📋 Histórico de Bloqueios
+                </label>
+                <div id="lista-bloqueios-agenda" style="display:flex; flex-direction:column; gap:8px;"></div>
             </div>
         </div>
 
-        <small style="color:#888; font-size:11px; display:block; margin-top:8px;">
-            Nenhum horário ficará disponível dentro deste intervalo (incluso).
-        </small>
+        <!-- TELA 3: CONFIGURAR FUNCIONAMENTO DE HORÁRIOS -->
+        <div data-config-subview="horarios" style="display:none;">
+            <div id="config-horarios-lista" style="display: flex; flex-direction: column; gap: 12px;"></div>
+        </div>
 
-        <div style="height:1px; background:#333; margin:14px 0 10px 0;"></div>
-
-        <label style="font-weight:bold; color:#fff; font-size:12px; display:block; margin-bottom:8px;">
-            📋 Histórico de Bloqueios
-        </label>
-        <div id="lista-bloqueios-agenda" style="display:flex; flex-direction:column; gap:8px;"></div>
-    </div>
-</div>
-
-    <div id="config-horarios-lista" style="flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 12px;">
     </div>
 
     <div style="padding: 15px; border-top: 1px solid #333; background: var(--bg-card);">
-        <button onclick="app.salvarConfiguracoesHorario()" class="btn-confirmar" style="width: 100%; background: #2ecc71; padding: 15px; border-radius: 10px; font-weight: bold; box-shadow: 0 -5px 15px rgba(0,0,0,0.3); border:none; cursor:pointer; color: #000;">
+        <button type="button" onclick="app.salvarConfiguracoesHorario()" class="btn-confirmar" style="width: 100%; background: #2ecc71; padding: 15px; border-radius: 10px; font-weight: bold; box-shadow: 0 -5px 15px rgba(0,0,0,0.3); border:none; cursor:pointer; color: #000;">
             SALVAR CONFIGURAÇÕES
         </button>
         
-        <button onclick="app.renderView('dash')" style="width: 100%; background: #ff0000; padding: 15px; border-radius: 10px; font-weight: bold; box-shadow: 0 -5px 15px rgba(0,0,0,0.3); border:none; cursor:pointer; color: #fff; margin-top: 10px;">
+        <button type="button" onclick="app.renderView('dash')" style="width: 100%; background: #ff0000; padding: 15px; border-radius: 10px; font-weight: bold; box-shadow: 0 -5px 15px rgba(0,0,0,0.3); border:none; cursor:pointer; color: #fff; margin-top: 10px;">
             Cancelar alterações
         </button>
     </div>
@@ -282,7 +291,45 @@
     <div id="modal-container" class="modal-overlay">
         <div class="bottom-sheet" id="modal-content"></div>
     </div>
+<!-- Backdrop invisível para fechar o menu ao clicar fora -->
+<div id="menu-engrenagem-backdrop"
+     onclick="app.fecharMenuEngrenagem()"
+     style="display:none; position:fixed; inset:0; z-index:9998; background:rgba(0,0,0,0.35);"></div>
 
+<!-- Pequeno menu lateral superior vindo da direita -->
+<div id="menu-engrenagem-popover"
+     style="display:none; position:fixed; top:62px; right:14px; width:250px; max-width:calc(100vw - 28px); z-index:9999; background:#1c1c1c; border:1px solid #3a3a3a; border-left:4px solid var(--accent); border-radius:10px; box-shadow:0 10px 28px rgba(0,0,0,0.65); padding:8px; transform:translateX(24px); opacity:0; transition:transform 0.18s ease, opacity 0.18s ease;">
+
+    <div style="padding:6px 10px 8px 10px; border-bottom:1px solid #2e2e2e; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:11px; font-weight:bold; color:#aaa; text-transform:uppercase; letter-spacing:0.5px;">⚙️ Atalhos Rápidos</span>
+        <button type="button" onclick="app.fecharMenuEngrenagem()"
+                style="background:none; border:none; color:#999; font-size:14px; cursor:pointer; padding:0 4px; width:auto;">✕</button>
+    </div>
+
+    <!-- 1. Telefone cadastrado -->
+    <button type="button" onclick="app.irParaConfigSecao('telefone')"
+            style="width:100%; text-align:left; background:transparent; border:none; color:#fff; padding:10px; border-radius:7px; font-size:13px; cursor:pointer; display:flex; align-items:center; gap:8px;"
+            onmouseover="this.style.background='#282828'" onmouseout="this.style.background='transparent'">
+        <span>📱</span>
+        <span>Telefone cadastrado</span>
+    </button>
+
+    <!-- 2. Bloquear agenda -->
+    <button type="button" onclick="app.irParaConfigSecao('bloqueio')"
+            style="width:100%; text-align:left; background:transparent; border:none; color:#fff; padding:10px; border-radius:7px; font-size:13px; cursor:pointer; display:flex; align-items:center; gap:8px;"
+            onmouseover="this.style.background='#282828'" onmouseout="this.style.background='transparent'">
+        <span>🚫</span>
+        <span>Bloquear agenda</span>
+    </button>
+
+    <!-- 3. Configurar funcionamento de horários -->
+    <button type="button" onclick="app.irParaConfigSecao('horarios')"
+            style="width:100%; text-align:left; background:transparent; border:none; color:#fff; padding:10px; border-radius:7px; font-size:13px; cursor:pointer; display:flex; align-items:center; gap:8px;"
+            onmouseover="this.style.background='#282828'" onmouseout="this.style.background='transparent'">
+        <span>🕒</span>
+        <span>Configurar funcionamento de horários</span>
+    </button>
+</div>
     <script src="app.js"></script>
 </body>
 </html>
