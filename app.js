@@ -32,6 +32,83 @@ atualizarDadosTela(view) {
     if (view === 'prestadores') this.renderListaPrestadores();
     if (view === 'especiais') this.renderListaEspeciais(); // <-- Adicionado aqui
 },
+
+toggleMenuEngrenagem(event) {
+    if (event) event.stopPropagation();
+
+    const menu = document.getElementById('menu-engrenagem-popover');
+    const backdrop = document.getElementById('menu-engrenagem-backdrop');
+    if (!menu || !backdrop) return;
+
+    const estaAberto = menu.style.display === 'block';
+    if (estaAberto) {
+        this.fecharMenuEngrenagem();
+    } else {
+        backdrop.style.display = 'block';
+        menu.style.display = 'block';
+        requestAnimationFrame(() => {
+            menu.style.transform = 'translateX(0)';
+            menu.style.opacity = '1';
+        });
+    }
+},
+
+fecharMenuEngrenagem() {
+    const menu = document.getElementById('menu-engrenagem-popover');
+    const backdrop = document.getElementById('menu-engrenagem-backdrop');
+    if (menu) {
+        menu.style.transform = 'translateX(24px)';
+        menu.style.opacity = '0';
+        setTimeout(() => {
+            if (menu.style.opacity === '0') menu.style.display = 'none';
+        }, 180);
+    }
+    if (backdrop) {
+        backdrop.style.display = 'none';
+    }
+},
+
+mostrarSubtelaConfig(secao = 'telefone') {
+    const telas = document.querySelectorAll('#view-config [data-config-subview]');
+    if (!telas.length) return;
+
+    const validas = ['telefone', 'bloqueio', 'horarios'];
+    const alvoSecao = validas.includes(secao) ? secao : 'telefone';
+    this._subtelaConfigAtual = alvoSecao;
+
+    telas.forEach(el => {
+        el.style.display = el.getAttribute('data-config-subview') === alvoSecao ? 'block' : 'none';
+    });
+
+    const titulo = document.getElementById('config-subview-titulo');
+    if (titulo) {
+        const titulos = {
+            telefone: 'Telefone cadastrado',
+            bloqueio: 'Bloquear agenda',
+            horarios: 'Configurar funcionamento de horários'
+        };
+        titulo.textContent = titulos[alvoSecao] || 'Configurações do Sistema';
+    }
+},
+
+irParaConfigSecao(secao) {
+    if (typeof this.fecharMenuEngrenagem === 'function') {
+        this.fecharMenuEngrenagem();
+    }
+
+    if (typeof this.renderView === 'function') {
+        this.renderView('config');
+    }
+
+    this.mostrarSubtelaConfig(secao);
+
+    if (secao === 'telefone') {
+        setTimeout(() => {
+            const inputTel = document.getElementById('config-telefone');
+            if (inputTel) inputTel.focus();
+        }, 60);
+    }
+},
 verificarReativacaoClientesEspeciais(dataReferenciaIso = null) {
     const lista = this.dados.clientesEspeciais || [];
     const hojeIso = dataReferenciaIso || new Date().toLocaleDateString('en-CA');
@@ -336,14 +413,14 @@ renderizarConfigHorarios() {
         inputTelefone.value = (this.dados.config && this.dados.config.telefone) ? this.dados.config.telefone : '';
     }
 
-    // --- PUXA AS DATAS DE BLOQUEIO SALVAS NO JSON PARA OS INPUTS DA TELA ---
-    const inputBloqIni = document.getElementById('config-bloqueio-inicio');
-    const inputBloqFim = document.getElementById('config-bloqueio-fim');
-    if (inputBloqIni) {
-        inputBloqIni.value = (this.dados.config && this.dados.config.bloqueioInicio) ? this.dados.config.bloqueioInicio : '';
-    }
-    if (inputBloqFim) {
-        inputBloqFim.value = (this.dados.config && this.dados.config.bloqueioFim) ? this.dados.config.bloqueioFim : '';
+    // --- MANTÉM OS CAMPOS DE BLOQUEIO SEMPRE LIMPOS (HISTÓRICO MOSTRA OS SALVOS) ---
+    if (typeof this.limparBloqueioAgenda === 'function') {
+        this.limparBloqueioAgenda();
+    } else {
+        const inputBloqIni = document.getElementById('config-bloqueio-inicio');
+        const inputBloqFim = document.getElementById('config-bloqueio-fim');
+        if (inputBloqIni) inputBloqIni.value = '';
+        if (inputBloqFim) inputBloqFim.value = '';
     }
 
     const diasNomes = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
@@ -370,8 +447,12 @@ renderizarConfigHorarios() {
             </div>
         `;
     });
-    this.renderizarHistoricoBloqueios();
-},limparBloqueioAgenda() {
+
+    if (typeof this.renderizarHistoricoBloqueios === 'function') {
+        this.renderizarHistoricoBloqueios();
+    }
+},
+limparBloqueioAgenda() {
     const ini = document.getElementById('config-bloqueio-inicio');
     const fim = document.getElementById('config-bloqueio-fim');
     if (ini) ini.value = '';
